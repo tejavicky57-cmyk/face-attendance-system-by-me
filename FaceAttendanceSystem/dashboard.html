@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+
+<body>
+
+<h2>Attendance Dashboard</h2>
+
+<button onclick="loadData()">Refresh</button>
+<button onclick="exportCSV()">Export CSV</button>
+
+<table border="1">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Roll</th>
+            <th>Date</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+
+    <tbody id="data"></tbody>
+</table>
+
+<script type="module">
+
+import { db } from "./firebase.js";
+import {
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+window.loadData = async function () {
+
+    const today = new Date().toISOString().split("T")[0];
+
+    const snap = await getDocs(collection(db, "attendance", today, "records"));
+
+    const table = document.getElementById("data");
+    table.innerHTML = "";
+
+    snap.forEach(doc => {
+        const d = doc.data();
+        table.innerHTML += `
+            <tr>
+                <td>${d.name}</td>
+                <td>${d.roll}</td>
+                <td>${today}</td>
+                <td>${d.time}</td>
+            </tr>
+        `;
+    });
+};
+
+loadData();
+
+window.exportCSV = function () {
+
+    let rows = document.querySelectorAll("table tr");
+    let csv = [];
+
+    rows.forEach(r => {
+        let cols = r.querySelectorAll("th,td");
+        let row = [];
+        cols.forEach(c => row.push(c.innerText));
+        csv.push(row.join(","));
+    });
+
+    let blob = new Blob([csv.join("\n")], { type: "text/csv" });
+
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "attendance.csv";
+    a.click();
+};
+
+</script>
+
+</body>
+</html>

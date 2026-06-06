@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <video id="video" width="320" height="240" autoplay></video>
+
+<br><br>
+
+<canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+
+<button onclick="capturePhoto()">Capture Photo</button>
+
+<br><br>
+
+<img id="photo" width="320">
+
+<h1>Student Registration</h1>
+
+<input type="text" id="name" placeholder="Student Name"><br><br>
+
+<input type="text" id="roll" placeholder="Roll Number"><br><br>
+
+<button onclick="saveStudent()">Register Student</button>
+
+<script type="module">
+    const video = document.getElementById("video");
+
+navigator.mediaDevices.getUserMedia({
+    video:true
+})
+.then(function(stream){
+    video.srcObject = stream;
+});
+
+window.capturePhoto = function(){
+
+    const canvas = document.getElementById("canvas");
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(video,0,0,320,240);
+
+    const imageData = canvas.toDataURL("image/png");
+
+    document.getElementById("photo").src = imageData;
+
+    localStorage.setItem("studentPhoto",imageData);
+
+    alert("Photo Captured");
+}
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+getFirestore,
+collection,
+addDoc
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBF4YhYHANKb2WpqGygQSCjg8Cl3bMiENQ",
+  authDomain: "faceattendencesystem-afb7a.firebaseapp.com",
+  projectId: "faceattendencesystem-afb7a",
+  storageBucket: "faceattendencesystem-afb7a.firebasestorage.app",
+  messagingSenderId: "999103581812",
+  appId: "1:999103581812:web:83634a1fee47427ac8cb21",
+  measurementId: "G-1E5N81DBQ6"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+window.saveStudent = async function(){
+
+let name = document.getElementById("name").value;
+let roll = document.getElementById("roll").value;
+
+const photo = localStorage.getItem("studentPhoto");
+
+await addDoc(collection(db,"students"),{
+    name:name,
+    roll:roll,
+    photo:photo,
+    createdAt:new Date()
+});
+
+alert("Student Registered Successfully");
+
+};
+
+</script>
+
+</body>
+</html>
